@@ -6,28 +6,48 @@
 
 ## Agent workflow
 
-AI agents should use the shared gateway through `dcc-mcp-cli`; IDE users may
-continue to use the MCP endpoint. Prefer typed skills and tools over raw scripts.
+AI agents should use the shared gateway through `dccmcp` (also available as
+`dcc-mcp-cli`); IDE users may continue to use the MCP endpoint. Prefer typed
+skills and tools over raw scripts.
 
-### Install or update the CLI
+### Install and enable the official CLI
 
-`dcc-mcp-cli` is the preferred control path for every shell-capable agent. If
-it is missing, ask the user before downloading or installing the official
-release. Follow the [official CLI bootstrap and installation guide](https://github.com/dcc-mcp/dcc-mcp-core/blob/v0.20.47/docs/guide/getting-started.md#installation):
-use its bundled Skill helper where available, or review its local installer
-before execution. Never pipe a remote script directly into a shell or bypass
-the machine's script execution policy.
+`dccmcp` is the standard control path for every shell-capable agent;
+`dcc-mcp-cli` remains a compatibility alias. If it is missing, ask the user
+before downloading or installing the official release. Follow the
+[official CLI bootstrap and installation guide](https://github.com/dcc-mcp/dcc-mcp-core/blob/v0.22.2/docs/guide/getting-started.md#installation):
+use its bundled Skill helper where available. Otherwise download the official
+installer to a local file, review it, and only then execute that file. Never
+pipe a remote script directly into a shell or bypass the machine's script
+execution policy.
+
+Linux and macOS:
+
+```sh
+curl -fL https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.sh -o install-cli.sh
+cat install-cli.sh
+sh ./install-cli.sh
+```
+
+Windows PowerShell:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/dcc-mcp/dcc-mcp-cli/main/scripts/install-cli.ps1 -OutFile .\install-cli.ps1
+Get-Content -Raw .\install-cli.ps1
+& .\install-cli.ps1
+```
 
 Keep an official build current through the release manifest:
 
 ```bash
-dcc-mcp-cli update check
-dcc-mcp-cli update apply
+dccmcp update check
+dccmcp update apply
 ```
 
 `update apply` downloads and stages the latest CLI for the next launch. It
 does not update a running `dcc-mcp-server`; update that server in its own
-environment.
+environment. Register this repository's skill directory with the Maya adapter,
+then use the CLI to search and load the skill before calling its tools.
 
 Replace `TOOL_SLUG`, `SKILL_NAME` and `TASK_ID` with the selected tool, Skill
 and task session identifier before running the examples.
@@ -85,13 +105,15 @@ for the workflow boundary, validation evidence, source, and license details.
 ## Requirements
 
 - Maya 2020-2026
-- `dcc-mcp-core >= 0.20.0`
+- `dcc-mcp-core >= 0.22.2`
 - `dcc-mcp-maya`
 - An installed and appropriately licensed AdvancedSkeleton 6.x package
 
-Core 0.20.0 or later supplies the runtime-scoped sibling imports used by this
+Core 0.22.2 or later supplies the runtime-scoped sibling imports used by this
 Skill. Update Core in the Maya adapter environment before loading this Skill;
-updating only `dcc-mcp-cli` does not update the embedded runtime.
+updating only the CLI does not update the embedded runtime. Core 0.22.2 still
+declares Python 3.7 compatibility; that support floor is unchanged by this
+Skill.
 
 Add `skill/maya-advancedskeleton` to the Maya adapter's skill paths, search for `maya-advancedskeleton`, load it, and call `inspect_advancedskeleton` before scene-changing tools.
 
